@@ -47,6 +47,19 @@ class Post(Base):
     account = relationship("InstagramAccount", back_populates="posts")
 
 
+class PostComment(Base):
+    __tablename__ = "post_comments"
+    id = Column(Integer, primary_key=True)
+    post_id = Column(Integer, ForeignKey("posts.id"), nullable=False, index=True)
+    author_name = Column(String(120), nullable=False)
+    author_username = Column(String(120), nullable=False)
+    text = Column(Text, nullable=False)
+    sentiment = Column(String(20), default="neutral")
+    workflow_status = Column(String(30), default="pending", index=True)
+    response_draft = Column(Text)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
 class Conversation(Base):
     __tablename__ = "conversations"
     id = Column(Integer, primary_key=True)

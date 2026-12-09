@@ -92,10 +92,29 @@ class AIGenerateRequest(BaseModel):
     topic: str = ""
     niche: str = ""
     audience: str = ""
+    question: str = Field(default="", max_length=2000)
     tone: str = "friendly"
     language: str = "English"
     caption: str = ""
     previous_options: list[str] = Field(default_factory=list, max_length=5)
+
+
+class PostCommentResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    post_id: int
+    author_name: str
+    author_username: str
+    text: str
+    sentiment: str
+    workflow_status: str
+    response_draft: Optional[str] = None
+    created_at: datetime
+
+
+class CommentReplyUpdate(BaseModel):
+    response_draft: str = Field(min_length=1, max_length=2000)
 
 
 class QualityAnalysisResult(BaseModel):

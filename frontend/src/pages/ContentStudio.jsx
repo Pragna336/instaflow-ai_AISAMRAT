@@ -84,19 +84,19 @@ export default function ContentStudio() {
           return [...unique.values()].filter(tag => !selected.has(tag.toLowerCase()))
         })
         if (!suggestions.length && !response.data.demo) setError('No hashtag suggestions were returned. Please try again.')
-        setNotice(response.data.demo
-          ? 'Demo suggestion — configure GEMINI_API_KEY or GROQ_API_KEY for live hashtag generation.'
+        setNotice(response.data.notice || (response.data.demo
+          ? 'Local demo suggestion. Configure an AI provider for live hashtag generation.'
           : response.data.fallback
-            ? 'Gemini was unavailable; hashtags were generated with Groq fallback.'
-            : `Hashtags generated with ${response.data.provider}.`)
+            ? `Primary provider unavailable; hashtags came from ${response.data.provider}.`
+            : `Hashtags generated with ${response.data.provider}.`))
       } else {
         setResult(response.data.result)
         setCaptionOptions(current => nextOption ? [...current, response.data.result] : [response.data.result])
-        setNotice(response.data.demo
-          ? 'Demo response — configure GEMINI_API_KEY or GROQ_API_KEY for live AI content.'
+        setNotice(response.data.notice || (response.data.demo
+          ? 'Local demo response. Configure an AI provider for live content.'
           : response.data.fallback
-            ? 'Gemini was unavailable; content was generated with Groq fallback.'
-            : `Generated with ${response.data.provider}.`)
+            ? `Primary provider unavailable; content came from ${response.data.provider}.`
+            : `Generated with ${response.data.provider}.`))
       }
     } catch (requestError) {
       setError(requestError.response?.data?.detail || 'Content generation failed. Please try again.')

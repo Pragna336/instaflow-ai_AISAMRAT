@@ -16,8 +16,13 @@ class Settings(BaseSettings):
     gemini_model: str = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
     groq_api_key: str | None = os.getenv("GROQ_API_KEY")
     groq_model: str = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+    openrouter_api_key: str | None = os.getenv("OPENROUTER_API_KEY")
+    openrouter_model: str = os.getenv("OPENROUTER_MODEL", "openai/gpt-oss-20b")
+    together_api_key: str | None = os.getenv("TOGETHER_API_KEY")
+    together_model: str = os.getenv("TOGETHER_MODEL", "meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo")
     meta_app_id: str | None = os.getenv("META_APP_ID")
     meta_app_secret: str | None = os.getenv("META_APP_SECRET")
+    demo_access_enabled: bool = False
     cors_origins: str = os.getenv(
         "CORS_ORIGINS",
         "http://localhost:5173,http://127.0.0.1:5173",

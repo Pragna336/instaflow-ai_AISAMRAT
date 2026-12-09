@@ -11,12 +11,16 @@
   "dependencies": {
     "@vitejs/plugin-react": "latest",
     "axios": "latest",
+    "framer-motion": "^15.0.2",
     "lucide-react": "latest",
-    "recharts": "latest",
     "react": "latest",
     "react-dom": "latest",
     "react-router-dom": "latest",
+    "recharts": "latest",
     "vite": "latest"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
 }

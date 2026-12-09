@@ -4,15 +4,18 @@ A full-stack Instagram marketing workspace built with React, FastAPI, SQLAlchemy
 
 ## Features
 
+- Responsive public landing page with persisted light/dark theme, cursor spotlight, and interactive motion-driven visuals
 - JWT authentication and user-owned data
 - Demo/real integration boundary for Instagram and Gemini
 - Executive dashboard and engagement charts
 - Content Studio with caption alternatives, selectable AI hashtags, and post CRUD
 - Content calendar with daily scheduled/published post previews
 - Customer inbox and lead CRM
-- Gemini/Groq content generation with automatic provider fallback
-- Automation rule management
-- Reports and CSV export
+- Demo workspace seeded with 12 customer conversations, leads, and sample comments
+- Gemini, Groq, OpenRouter, and Together AI generation with automatic provider fallback
+- Sentiment-based comment triage, reply drafts, and management review queue
+- Business-aware AI assistant and caption/hashtag quality checks
+- Interactive reports, charts, and CSV export
 
 ## Project structure
 
@@ -48,7 +51,9 @@ if (!(Test-Path ..\.env)) { Copy-Item ..\.env.example ..\.env }
 uvicorn app.main:app --reload --port 8000
 ```
 
-The backend reads AI credentials from the project-root `.env` file. Set `GEMINI_API_KEY` and/or `GROQ_API_KEY`; Gemini is tried first and Groq is used if Gemini fails. If only Groq is configured, it is used directly. Model names can be changed with `GEMINI_MODEL` and `GROQ_MODEL`. If both configured providers fail, the API returns HTTP 503 rather than silently presenting a demo response. Never commit `.env`.
+The backend reads AI credentials from the project-root `.env` file. Set any of `GEMINI_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY`, or `TOGETHER_API_KEY`. Configured providers are tried in that order, so a failed provider automatically falls through to the next configured one. Set the corresponding `*_MODEL` variable to override a provider's default model. If none are configured, or all configured providers fail, clearly labeled local demo guidance is used. Never commit `.env`.
+
+For local, unauthenticated demo access, set `DEMO_ACCESS_ENABLED=true` in the project-root `.env` and restart the backend. Requests without a JWT then use one shared demo workspace; anyone who can reach that backend can view and change its sample data. Keep this disabled on public or production deployments.
 
 PostgreSQL example:
 
@@ -62,6 +67,8 @@ API documentation is available at `http://localhost:8000/docs`.
 
 ## Frontend setup
 
+The Vite frontend uses Tailwind CSS through its Vite plugin and Framer Motion for the interactive landing page. Both are declared in `frontend/package.json` and installed with `npm install`.
+
 ```powershell
 cd frontend
 npm install
@@ -72,7 +79,8 @@ Open `http://localhost:5173`.
 
 ## External integrations
 
-- Leave both `GEMINI_API_KEY` and `GROQ_API_KEY` empty for clearly labeled demo AI responses.
+- The frontend opens directly to the workspace; app-level login and signup pages are not included. Meta/Instagram OAuth is not implemented yet. Without demo access enabled, API endpoints still require a backend JWT session.
+- Leave AI provider keys empty for local demo AI responses.
 - Leave Meta credentials empty to keep the workspace in Demo Mode.
 - Meta access tokens must be stored server-side and are never exposed by the frontend.
-- Publishing and live Instagram messaging are not simulated as successful; real calls require official Meta credentials and supported permissions.
+- Comment triage and reply approval are demo records only; replies are not sent to Instagram. Publishing and live Instagram messaging require official Meta credentials and supported permissions.
