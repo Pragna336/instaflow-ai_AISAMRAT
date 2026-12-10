@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import {
   ArrowDownRight, ArrowRight, ArrowUpRight, BarChart3, Camera, Check, Command,
   Menu, MessageCircle, Moon, Send, ShieldCheck, Sparkles, Sun, Users, X, Zap
@@ -11,6 +11,16 @@ import './LandingPage.css'
 
 const MotionLink = motion.create(Link)
 const springConfig = { stiffness: 140, damping: 22, mass: 0.5 }
+const workspaceEntry = '/connect?next=%2Fworkspace'
+const automationEntry = '/connect?next=%2Fworkspace%2Fautomation'
+
+function readLandingTheme() {
+  try {
+    return window.localStorage.getItem('instaflow-landing-theme') || 'dark'
+  } catch {
+    return 'dark'
+  }
+}
 
 function Reveal({ children, className = '', delay = 0 }) {
   const reduceMotion = useReducedMotion()
@@ -243,13 +253,7 @@ function FlowVisualizer() {
 }
 
 function LandingPage() {
-  const [theme, setTheme] = useState(() => {
-    try {
-      return window.localStorage.getItem('instaflow-landing-theme') || 'dark'
-    } catch {
-      return 'dark'
-    }
-  })
+  const [theme, setTheme] = useState(readLandingTheme)
   const [menuOpen, setMenuOpen] = useState(false)
 
   useEffect(() => {
@@ -283,7 +287,7 @@ function LandingPage() {
           <a href="#features" onClick={() => setMenuOpen(false)}>Platform</a>
           <a href="#flow" onClick={() => setMenuOpen(false)}>How it works</a>
           <a href="#why-instaflow" onClick={() => setMenuOpen(false)}>Why InstaFlow</a>
-          <Link className="mobile-workspace-link" to="/workspace" onClick={() => setMenuOpen(false)}>Open workspace <ArrowUpRight size={15} /></Link>
+          <Link className="mobile-workspace-link" to={workspaceEntry} onClick={() => setMenuOpen(false)}>Open workspace <ArrowUpRight size={15} /></Link>
         </nav>
         <div className="landing-header-actions">
           <button
@@ -295,7 +299,7 @@ function LandingPage() {
           >
             {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
           </button>
-          <Link to="/workspace" className="header-signin">Open workspace <ArrowUpRight size={15} /></Link>
+          <Link to={workspaceEntry} className="header-signin">Open workspace <ArrowUpRight size={15} /></Link>
           <button
             type="button"
             className="mobile-menu-toggle"
@@ -316,7 +320,7 @@ function LandingPage() {
               <h1>Turn comments into <span className="gradient-ink">conversations</span> that convert.</h1>
               <p className="hero-description">Make every comment the start of something. Design a flow that recognizes buying intent, prepares a timely DM, and helps your team follow up with care.</p>
               <div className="hero-actions">
-                <MagneticLink to="/workspace/automation" className="button-primary">
+                <MagneticLink to={automationEntry} className="button-primary">
                   Build your first flow <ArrowRight size={17} />
                 </MagneticLink>
                 <a className="button-secondary" href="#flow"><span className="play-icon"><ArrowDownRight size={15} /></span> See how it works</a>
@@ -445,7 +449,7 @@ function LandingPage() {
             <span className="section-eyebrow">YOUR NEXT CUSTOMER IS ALREADY HERE</span>
             <h2>Make room for <span className="gradient-ink">better conversations.</span></h2>
             <p>Bring your comments, DMs, and follow-ups into one flow that feels like you.</p>
-            <MagneticLink to="/workspace" className="button-primary closing-button">
+            <MagneticLink to={workspaceEntry} className="button-primary closing-button">
               Explore InstaFlow <ArrowRight size={17} />
             </MagneticLink>
             <span className="closing-note"><ShieldCheck size={14} /> Explore the demo workspace. Live Instagram delivery requires Meta integration.</span>
@@ -459,7 +463,92 @@ function LandingPage() {
           <span>InstaFlow<span className="brand-ai">AI</span></span>
         </Link>
         <span>Make every conversation count.</span>
-        <Link to="/workspace" className="footer-workspace">Open workspace <ArrowUpRight size={14} /></Link>
+        <Link to={workspaceEntry} className="footer-workspace">Open workspace <ArrowUpRight size={14} /></Link>
+      </footer>
+    </div>
+  )
+}
+
+export function ConnectPage() {
+  const [theme, setTheme] = useState(readLandingTheme)
+  const [showSetupNotice, setShowSetupNotice] = useState(false)
+  const location = useLocation()
+  const navigate = useNavigate()
+  const requestedDestination = new URLSearchParams(location.search).get('next')
+  const destination = requestedDestination === '/workspace' || requestedDestination?.startsWith('/workspace/')
+    ? requestedDestination
+    : '/workspace'
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem('instaflow-landing-theme', theme)
+    } catch {
+      // Theme still works for the current page if storage is unavailable.
+    }
+    document.documentElement.style.colorScheme = theme
+  }, [theme])
+
+  return (
+    <div className="landing-page" data-theme={theme}>
+      <Spotlight />
+      <header className="landing-header">
+        <Link to="/" className="landing-brand" aria-label="InstaFlow home">
+          <span className="landing-brand-mark"><Camera size={19} /></span>
+          <span>InstaFlow<span className="brand-ai">AI</span></span>
+        </Link>
+        <div className="landing-header-actions">
+          <button
+            type="button"
+            className="theme-toggle"
+            onClick={() => setTheme(current => current === 'dark' ? 'light' : 'dark')}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            title={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+          >
+            {theme === 'dark' ? <Sun size={16} /> : <Moon size={16} />}
+          </button>
+          <Link to="/" className="header-signin">Back to home <ArrowUpRight size={15} /></Link>
+        </div>
+      </header>
+
+      <main className="connect-layout">
+        <section className="connect-copy">
+          <div className="hero-kicker"><span className="kicker-spark"><Camera size={13} /></span> YOUR WORKSPACE STARTS HERE</div>
+          <h1>Connect your <span className="gradient-ink">Instagram</span> to get started.</h1>
+          <p className="hero-description">Bring your account into InstaFlow to manage content and conversations in one place. You can also explore the sample workspace first.</p>
+
+          <div className="connect-choice-card">
+            <div className="connect-choice-heading">
+              <span className="connect-instagram-icon"><Camera size={19} /></span>
+              <span><strong>Instagram account</strong><small>Connect securely through Meta</small></span>
+              <span className="connect-status"><i /> Not connected</span>
+            </div>
+            <button type="button" className="button-primary connect-action" onClick={() => setShowSetupNotice(true)}>
+              Connect Instagram <ArrowRight size={16} />
+            </button>
+            {showSetupNotice && (
+              <p className="connect-setup-notice" role="status">
+                Live Instagram connection isn’t configured in this build yet. No account has been connected; you can continue with the demo workspace below.
+              </p>
+            )}
+            <div className="connect-divider"><span>OR</span></div>
+            <button type="button" className="button-secondary connect-demo-action" onClick={() => navigate(destination)}>
+              Continue with demo <ArrowRight size={16} />
+            </button>
+            <p className="connect-demo-note"><ShieldCheck size={14} /> Sample data only. No actions are sent to Instagram.</p>
+          </div>
+        </section>
+
+        <div className="connect-visual">
+          <HeroScene />
+          <p><Sparkles size={14} /> A preview of what you can build in InstaFlow</p>
+        </div>
+      </main>
+      <footer className="connect-footer">
+        <Link to="/" className="landing-brand">
+          <span className="landing-brand-mark"><Camera size={16} /></span>
+          <span>InstaFlow<span className="brand-ai">AI</span></span>
+        </Link>
+        <span>Explore the demo without connecting an account.</span>
       </footer>
     </div>
   )
